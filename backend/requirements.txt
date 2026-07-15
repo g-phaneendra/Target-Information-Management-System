@@ -1,0 +1,36 @@
+# Core
+django>=5.0,<6.0
+djangorestframework>=3.15,<4.0
+djangorestframework-simplejwt>=5.3,<6.0
+
+# Database
+psycopg2-binary>=2.9,<3.0
+
+# CORS (React frontend)
+django-cors-headers>=4.3,<5.0
+
+# Filtering
+django-filter>=24.0,<25.0
+
+# Background tasks (PostgreSQL broker)
+django-q2>=1.6,<2.0
+
+# Environment variables
+python-dotenv>=1.0,<2.0
+
+# Image handling
+Pillow>=10.0,<11.0
+
+# WSGI Server (Windows-compatible)
+waitress>=3.0,<4.0
+
+# Document parsing
+pypdf>=4.0,<5.0
+python-docx>=1.1,<2.0
+
+# Server-side PDF acknowledgement generation (added: FR-03/FR-04 need this,
+# jsPDF in the frontend stack cannot run inside a Django Q worker)
+reportlab>=4.0,<5.0
+
+# API Documentation
+drf-spectacular>=0.27,<1.0
