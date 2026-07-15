@@ -1,0 +1,643 @@
+<title>TIMS Development Plan</title>
+<style>
+  :root {
+    --ink: #1A2027;
+    --paper: #EEF0EA;
+    --paper-raised: #F7F8F4;
+    --muted: #5C665F;
+    --line: #D2D5CA;
+    --accent: #2C5F6F;
+    --accent-soft: #DCE7E7;
+    --warn: #8A5A22;
+    --warn-soft: #EFE0CC;
+    --defer: #6B6459;
+    --defer-soft: #E7E4DA;
+    --serif: Cambria, Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  :root[data-theme="dark"] {
+    --ink: #E7E9E1;
+    --paper: #14181A;
+    --paper-raised: #1B2022;
+    --muted: #9AA39A;
+    --line: #2B322E;
+    --accent: #6FB3BE;
+    --accent-soft: #1E3236;
+    --warn: #D9A35C;
+    --warn-soft: #362B18;
+    --defer: #A39C8E;
+    --defer-soft: #2A2721;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #E7E9E1;
+      --paper: #14181A;
+      --paper-raised: #1B2022;
+      --muted: #9AA39A;
+      --line: #2B322E;
+      --accent: #6FB3BE;
+      --accent-soft: #1E3236;
+      --warn: #D9A35C;
+      --warn-soft: #362B18;
+      --defer: #A39C8E;
+      --defer-soft: #2A2721;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  .masthead {
+    padding: 56px 0 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 40px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    text-wrap: balance;
+    font-weight: 600;
+  }
+  .subtitle {
+    font-size: 17px;
+    color: var(--muted);
+    margin: 0 0 24px;
+  }
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-strip div { white-space: nowrap; }
+  .status-strip span.label {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+
+  .note {
+    margin: 28px 0;
+    padding: 16px 20px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+  }
+  .note.warn { border-left-color: var(--warn); }
+  .note p { margin: 0 0 10px; }
+  .note p:last-child { margin-bottom: 0; }
+  .note ul { margin: 0; padding-left: 20px; }
+  .note li { margin-bottom: 6px; }
+  .note li:last-child { margin-bottom: 0; }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+  }
+  .day-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 18px;
+  }
+  .day-card .d-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 4px;
+  }
+  .day-card .d-date {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .day-card ul { margin: 0; padding-left: 16px; font-size: 13.5px; }
+  .day-card li { margin-bottom: 4px; }
+
+  .toc {
+    margin: 40px 0;
+    padding: 20px 24px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .toc-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 28px;
+  }
+  .toc li { margin-bottom: 7px; break-inside: avoid; font-size: 14px; }
+  .toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  section.block { margin: 56px 0; }
+  h2 {
+    font-family: var(--serif);
+    font-size: 24px;
+    margin: 0 0 4px;
+    text-wrap: balance;
+    scroll-margin-top: 20px;
+  }
+  .phase-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.03em;
+  }
+  .phase-dates {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 14px;
+  }
+  .goal {
+    font-size: 16px;
+    margin: 0 0 18px;
+    max-width: 68ch;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 20px 0 10px;
+    font-weight: 600;
+  }
+  h3:first-of-type { margin-top: 0; }
+
+  table.tasks {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    margin-bottom: 18px;
+  }
+  table.tasks th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    padding: 8px 14px 8px 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  table.tasks td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.tasks td:first-child, table.tasks th:first-child { width: 30%; }
+  table.tasks td:last-child, table.tasks th:last-child { width: 22%; color: var(--muted); font-size: 13.5px; }
+  table.tasks code {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--paper-raised);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .callout {
+    margin: 14px 0;
+    padding: 12px 16px;
+    border-radius: 2px;
+    font-size: 14px;
+    border-left: 3px solid;
+  }
+  .callout .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .callout.decision { background: var(--accent-soft); border-color: var(--accent); }
+  .callout.decision .tag { color: var(--accent); }
+  .callout.risk { background: var(--warn-soft); border-color: var(--warn); }
+  .callout.risk .tag { color: var(--warn); }
+  .callout.deferred { background: var(--defer-soft); border-color: var(--defer); }
+  .callout.deferred .tag { color: var(--defer); }
+
+  ul.checklist { list-style: none; margin: 0; padding: 0; }
+  ul.checklist li {
+    position: relative;
+    padding: 6px 0 6px 26px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+  }
+  ul.checklist li:last-child { border-bottom: none; }
+  ul.checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--muted);
+    border-radius: 2px;
+  }
+
+  ol.triage { margin: 0; padding-left: 22px; }
+  ol.triage li { margin-bottom: 10px; font-size: 15px; }
+  ol.triage li strong { color: var(--ink); }
+  ol.triage .last {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    margin-left: -22px;
+    padding-left: 22px;
+    font-family: var(--sans);
+  }
+
+  table.thin {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  table.thin th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  table.thin td {
+    padding: 9px 12px 9px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .arch-grid h3 { margin-top: 0; margin-bottom: 8px; }
+  .arch-grid ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .arch-grid li { margin-bottom: 5px; }
+  .arch-grid code { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+
+  .overflow-wrap { overflow-x: auto; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 30px; }
+    .toc ol { columns: 1; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .day-grid { grid-template-columns: 1fr; }
+    table.tasks td:last-child, table.tasks th:last-child { display: none; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="masthead">
+    <p class="eyebrow">Revised plan — supersedes the 33-day schedule</p>
+    <h1>TIMS Development Plan</h1>
+    <p class="subtitle">Target Information Management System — a working model, reachable by reviewers, in three days.</p>
+    <div class="status-strip">
+      <div><span class="label">Revised</span>14 Jul 2026</div>
+      <div><span class="label">Working model due</span>16 Jul 2026</div>
+      <div><span class="label">Build window</span>3 days</div>
+      <div><span class="label">Audience</span>reviewers, not just you</div>
+      <div><span class="label">Developer</span>solo</div>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <p><strong>This replaces the earlier 33-day, 15 August plan.</strong> That schedule is no longer the target; this document assumes "less than three days" means working by end of day <strong>16 July</strong>, with today, 14 July, as the first of the three. If you actually meant the 17th, or a specific cutoff time on the 16th, say so and every block below shifts.</p>
+    <p><strong>What changed in scope.</strong> You asked for the full core loop, a dashboard with real charts, a working user management screen, and backups, all reachable by reviewers, not just running on your own machine. That is nearly the entire SRS, compressed from 33 days to 3. Read the next note before anything else, it explains what "working" has to mean at this speed.</p>
+  </div>
+
+  <div class="note">
+    <p><strong>What "working" means at this speed.</strong> Every item below will exist and function on the golden path. None of it will be hardened. Concretely: no automated test suite, minimal error-state polish beyond what each form needs to be usable, backups as a script you run rather than a scheduled job, dashboard charts limited to two, not the full SRS set, and TipTap trimmed to core formatting rather than all twelve extensions. Everywhere a real PMD format or real infrastructure is still missing, the plan keeps using the placeholder approach already agreed: build against a clean placeholder now, isolate it behind one function, swap it in later. If any of this is a problem, tell me now rather than on the 16th.</p>
+  </div>
+
+  <div class="note">
+    <p><strong>Deployment assumption: reviewers reach this over the internal network, not the public internet.</strong> The SRS itself rules out third-party cloud services and requires the system to run entirely inside the organization's network. So "reachable by reviewers" is built here as: the backend and frontend run on your machine (or whichever machine you designate), bound to that machine's network address, with a firewall rule opened for the two ports, and reviewers connect from another machine on the same network. If your reviewers are <em>not</em> on the same network, this does not work and needs a different answer before Day 3, since a public tunnel would conflict with the SRS's own no-cloud-services constraint. Confirm reviewers are on-site or on VPN.</p>
+  </div>
+
+  <div class="day-grid">
+    <div class="day-card">
+      <p class="d-tag">Day 1</p>
+      <p class="d-date">14 Jul, today, remaining hours</p>
+      <ul>
+        <li>Git, scaffolding, both stacks installed</li>
+        <li>Auth, roles, entities, users seeded</li>
+        <li>Submission windows, reusable UI components</li>
+      </ul>
+    </div>
+    <div class="day-card">
+      <p class="d-tag">Day 2</p>
+      <p class="d-date">15 Jul</p>
+      <ul>
+        <li>Target submission + PDF acknowledgement</li>
+        <li>Achievement submission + evidence + 3-layer duplicate guard</li>
+        <li>Verification queue</li>
+      </ul>
+    </div>
+    <div class="day-card">
+      <p class="d-tag">Day 3</p>
+      <p class="d-date">16 Jul, due</p>
+      <ul>
+        <li>Annual report, dashboard charts, user management, backup script</li>
+        <li>Deploy to the internal network</li>
+        <li>Smoke test and reviewer walkthrough</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toc">
+    <p class="toc-title">Contents</p>
+    <ol>
+      <li><a href="#arch">Architecture at a glance</a></li>
+      <li><a href="#d1">Day 1 — foundations</a></li>
+      <li><a href="#d2">Day 2 — the core loop</a></li>
+      <li><a href="#d3">Day 3 — reporting, dashboard, deploy</a></li>
+      <li><a href="#triage">If you are running out of time</a></li>
+      <li><a href="#thin">What is thin vs. production, feature by feature</a></li>
+      <li><a href="#dod">Definition of done for the working model</a></li>
+      <li><a href="#needed">What has to come from you</a></li>
+    </ol>
+  </div>
+
+  <section class="block" id="arch">
+    <h2>Architecture at a glance</h2>
+    <p class="goal">Unchanged from the original plan and fixed on Day 1: ten Django apps, one per bounded concern; React features mirror the SRS screens. Getting this right early is what makes the rest of the sprint possible, later days lean on it constantly.</p>
+    <div class="arch-grid">
+      <div>
+        <h3>Django apps (tims_backend)</h3>
+        <ul>
+          <li><code>core</code> — settings, shared permissions, base serializers</li>
+          <li><code>accounts</code> — custom User, roles, JWT views, lockout</li>
+          <li><code>entities</code> — the nine constituent entities</li>
+          <li><code>windows</code> — submission window model + open/closed check</li>
+          <li><code>targets</code> — Target model, ack PDF builder, ack email task</li>
+          <li><code>achievements</code> — Achievement, ack PDF, verification actions</li>
+          <li><code>evidence</code> — EvidenceFile, authenticated file serving</li>
+          <li><code>duplicates</code> — DuplicateLog, duplicate report email task</li>
+          <li><code>reports</code> — AnnualReport, docx builder, generation task</li>
+          <li><code>dashboards</code> — read-only aggregate endpoints</li>
+          <li><code>audit</code> — AuditLog + <code>log_action()</code> helper</li>
+        </ul>
+      </div>
+      <div>
+        <h3>React source (src/)</h3>
+        <ul>
+          <li><code>features/auth</code> — login, session, protected routes</li>
+          <li><code>features/windows</code> — window management, status banner</li>
+          <li><code>features/targets</code> — submission form, my submissions</li>
+          <li><code>features/achievements</code> — submission form, evidence upload</li>
+          <li><code>features/verification</code> — queue, evidence preview</li>
+          <li><code>features/reports</code> — annual report builder, history</li>
+          <li><code>features/dashboard</code> — entity and admin dashboards</li>
+          <li><code>features/users</code> — user management, duplicate log</li>
+          <li><code>components/ui</code> — shadcn/ui primitives, one AG Grid wrapper, one dropzone, reused everywhere</li>
+          <li><code>lib/api</code> — Axios instance, JWT interceptor</li>
+          <li><code>lib/auth</code> — token storage, role gating</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="d1">
+    <h2>Day 1 — foundations</h2>
+    <p class="phase-tag">DAY 1</p>
+    <p class="phase-dates">14 Jul 2026 · remaining hours today</p>
+    <p class="goal">By tonight: you can log in as admin or as any of nine seeded entity users, roles are enforced server-side, windows exist and can be opened or closed, and the reusable pieces later days depend on already exist. Nothing achievement- or report-related yet, that is deliberate.</p>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>Git init, <code>.gitignore</code></td><td>Version control from commit one</td><td>—</td></tr>
+      <tr><td>Python venv, requirements + <code>reportlab&gt;=4.0,&lt;5.0</code></td><td>Backend dependency set complete</td><td>—</td></tr>
+      <tr><td>Django project + 10 apps, env-driven settings, console/file email backend</td><td><code>tims_backend</code> skeleton; email "sends" visibly without needing real SMTP</td><td>python-dotenv</td></tr>
+      <tr><td>Django Q cluster on Postgres broker, confirm a test task runs</td><td>Async pipeline proven before anything depends on it</td><td>PostgreSQL 18.1 running locally</td></tr>
+      <tr><td>Entity model, custom User model (role, entity FK, designation), migrate</td><td>Data model core</td><td>—</td></tr>
+      <tr><td>Simple JWT login/refresh, 30-min access, cache-backed lockout after 5 fails/15 min</td><td>Auth working end to end</td><td>—</td></tr>
+      <tr><td>Permission classes: <code>IsAdmin</code>, <code>IsEntityUser</code>, <code>IsOwnEntity</code></td><td>Entity isolation enforced from here on, reused by every later endpoint</td><td>—</td></tr>
+      <tr><td><code>seed_demo_data</code>: 9 placeholder entities, 1 admin, 1 user per entity, plus a handful of pre-seeded targets and achievements (some verified, one rejected, one pending)</td><td>Every later screen has real-looking data to show, no manual re-entry during the sprint or the demo</td><td>—</td></tr>
+      <tr><td>Vite + React 18 + TS, Tailwind + shadcn/ui, full stack installed once (Router, React Query, RHF+Zod, Axios, Recharts, AG Grid, TipTap, jsPDF)</td><td>No dependency changes mid-sprint</td><td>Node 24</td></tr>
+      <tr><td>Reusable components: AG Grid wrapper, file dropzone, confirm dialog, window-status banner</td><td>Built once, reused on every grid/upload/destructive-action screen from Day 2 onward</td><td>—</td></tr>
+      <tr><td>Login page, AppShell with role-aware nav, ProtectedRoute, Axios refresh-on-401 interceptor</td><td>A logged-in user lands on a role-correct shell</td><td>—</td></tr>
+      <tr><td>SubmissionWindow model, <code>is_window_open()</code> helper, minimal open/close toggle UI (UI-7)</td><td>Server-side gate every submission form checks, admin can flip it</td><td>—</td></tr>
+    </table>
+    </div>
+    <div class="callout decision">
+      <span class="tag">Decision</span>
+      Email uses Django's console/file backend today, not real SMTP. The flow (queue a task, render content, "send") is identical either way; switching to the organization's SMTP relay later is one environment variable, not a code change.
+    </div>
+  </section>
+
+  <section class="block" id="d2">
+    <h2>Day 2 — the core loop</h2>
+    <p class="phase-tag">DAY 2</p>
+    <p class="phase-dates">15 Jul 2026 · full day</p>
+    <p class="goal">The heaviest day. By tonight: an entity user can submit a target and get an acknowledgement, submit an achievement with evidence and get an acknowledgement, a second attempt on the same target/month is stopped at three separate layers, and the admin can verify or reject what came in.</p>
+    <h3>Morning — targets</h3>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>Target model, unique (entity, FY, month, title)</td><td>Migration + serializer check</td><td>Day 1</td></tr>
+      <tr><td><code>targets/pdf.py: build_target_ack_pdf()</code>, plain reportlab layout</td><td>Isolated function, swappable for the real PMD format later</td><td>reportlab</td></tr>
+      <tr><td>Django Q task <code>send_target_ack_email</code>, queued via <code>transaction.on_commit</code></td><td>Row and task are all-or-nothing</td><td>—</td></tr>
+      <tr><td>Target Submission Form (UI-3), My Submissions grid (UI-5)</td><td>Submit, see status, download ack</td><td>AG Grid wrapper</td></tr>
+    </table>
+    </div>
+    <h3>Midday to afternoon — achievements, evidence, the duplicate guard</h3>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>Achievement model, unique (target, month) at DB level</td><td>The final duplicate backstop</td><td>—</td></tr>
+      <tr><td>EvidenceFile model (+ <code>uploaded_by</code>), storage outside web root, authenticated download view</td><td>Files never directly URL-addressable</td><td>—</td></tr>
+      <tr><td>Client + server validation: extension, content-type sniff, 10 MB max</td><td>Same rejection message both sides</td><td>Pillow</td></tr>
+      <tr><td><strong>Layer 1:</strong> submit button disables the instant it is clicked</td><td>A double-click or a retried request from a slow connection cannot fire twice</td><td>—</td></tr>
+      <tr><td><strong>Layer 2:</strong> catch IntegrityError → HTTP 409, plain-language pop-up</td><td>"Achievement already submitted for this target/month."</td><td>—</td></tr>
+      <tr><td><strong>Layer 3:</strong> the DB unique constraint itself</td><td>True no matter what code path writes, including a future endpoint that forgets to check</td><td>—</td></tr>
+      <tr><td>DuplicateLog row + Django Q duplicate-report email to admin</td><td>Every blocked attempt is visible, not just rejected</td><td>—</td></tr>
+      <tr><td><code>achievements/pdf.py: build_achievement_ack_pdf()</code>, adapted from the target builder, + <code>send_achievement_ack_email</code> task</td><td>Achievement submission confirms the same way target submission does</td><td>—</td></tr>
+      <tr><td>Achievement Submission Form (UI-4): status, TipTap (StarterKit + basic formatting only today), dropzone</td><td>One form covers status, remarks, evidence</td><td>Dropzone component</td></tr>
+      <tr><td>Duplicate Log screen (UI-11)</td><td>Admin sees every blocked attempt</td><td>AG Grid wrapper</td></tr>
+    </table>
+    </div>
+    <h3>Evening — verification</h3>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>Filtered achievement list (entity, month, FY, status), verify/reject action</td><td>Admin's working queue</td><td>—</td></tr>
+      <tr><td>Resubmission rule: rejected achievement is updated in place, not re-inserted</td><td>Satisfies "replaces the rejected one, not a duplicate" without fighting the unique constraint</td><td>—</td></tr>
+      <tr><td>Verification Queue (UI-8): evidence preview, verify/reject behind a confirm dialog</td><td>Admin's core screen for the demo</td><td>AG Grid wrapper, confirm dialog</td></tr>
+      <tr><td>Rejection remarks surfaced on My Submissions</td><td>Entity user sees why and can correct it</td><td>—</td></tr>
+    </table>
+    </div>
+    <div class="callout risk">
+      <span class="tag">Risk</span>
+      If Day 2 runs long, protect this order: the DB constraint and the 409 flow first, then the ack PDF/email pair, then verification, then TipTap polish and evidence preview styling last. Everything after the duplicate guard can visibly be "version one" in the demo; the duplicate guard cannot, it is the one requirement you have flagged twice.
+    </div>
+  </section>
+
+  <section class="block" id="d3">
+    <h2>Day 3 — reporting, dashboard, deploy</h2>
+    <p class="phase-tag">DAY 3</p>
+    <p class="phase-dates">16 Jul 2026 · due today</p>
+    <p class="goal">Everything that makes this a system rather than a form, plus getting it in front of reviewers. This day has no slack; the triage section right after this one tells you what to drop first if the morning overruns.</p>
+    <h3>Morning — annual report</h3>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>AnnualReport model, status field, M2M to Achievement</td><td>Migration</td><td>Day 2</td></tr>
+      <tr><td><code>reports/docx_builder.py</code>: title page + entity-wise sections, python-docx</td><td>Plain layout, swappable later</td><td>python-docx</td></tr>
+      <tr><td>Images embedded via <code>add_picture</code>; non-image evidence bundled into a sibling ZIP</td><td>Nothing lost, nothing forced into an unreadable docx</td><td>stdlib zipfile</td></tr>
+      <tr><td>Django Q task, status polled by the frontend, email to admin on success</td><td>Admin sees Generating → Done without refreshing</td><td>—</td></tr>
+      <tr><td>Annual Report Builder (UI-9): checkbox selection, generate, history/download</td><td>FR-07 end to end</td><td>AG Grid wrapper</td></tr>
+    </table>
+    </div>
+    <h3>Midday — dashboard, user management, backup script</h3>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>Two aggregate endpoints: entity-wise targets vs achieved, verification status breakdown</td><td>Real numbers from the seeded + Day 2 data</td><td>Day 1 seed data</td></tr>
+      <tr><td>Entity Dashboard (UI-2): own counts, window status</td><td>—</td><td>—</td></tr>
+      <tr><td>Admin Dashboard (UI-6): one bar chart, one pie chart, Recharts</td><td>Real charts, as asked, scoped to two so they get built well rather than four built poorly</td><td>—</td></tr>
+      <tr><td>Admin endpoints + User Management screen (UI-10): create, deactivate, reset password</td><td>Functional CRUD, minimal styling, reuses the AG Grid wrapper</td><td>Day 1 accounts app</td></tr>
+      <tr><td><code>backup_now</code> management command: <code>pg_dump</code> + copy MEDIA_ROOT to a timestamped folder</td><td>A backup you can run and point to, on demand</td><td>—</td></tr>
+    </table>
+    </div>
+    <h3>Afternoon and evening — deploy, verify, rehearse</h3>
+    <div class="overflow-wrap">
+    <table class="tasks">
+      <tr><th>Task</th><th>Output</th><th>Depends on</th></tr>
+      <tr><td>Backend served via Waitress, bound to the machine's network address, not just localhost</td><td>Reachable from other machines on the network</td><td>Waitress</td></tr>
+      <tr><td>Frontend built (<code>npm run build</code>) and served via <code>vite preview --host</code>, or copied behind the same origin</td><td>A stable build, not the dev server, answering on a fixed port</td><td>—</td></tr>
+      <tr><td>Windows Firewall inbound rules opened for both ports</td><td>Reviewers' machines can actually connect</td><td>—</td></tr>
+      <tr><td>Run <code>backup_now</code> once before reviewers connect</td><td>One real backup exists at handover, not zero</td><td>—</td></tr>
+      <tr><td>Full golden-path smoke test yourself: login → set target → submit achievement → attempt a duplicate → verify → generate report → check both dashboards</td><td>Confidence before anyone else touches it</td><td>—</td></tr>
+      <tr><td>One-page "what to click" script for reviewers</td><td>They see the intended flow, not a blank login screen</td><td>—</td></tr>
+      <tr><td>Share the machine's network address and the script</td><td>Handover</td><td>—</td></tr>
+    </table>
+    </div>
+    <div class="callout risk">
+      <span class="tag">Risk</span>
+      Deployment on Windows is the one task on this day that is not primarily your own coding speed, firewall rules and network reachability vary by machine and IT policy. Attempt this by early afternoon, not last, so a networking surprise still leaves you the evening to solve it.
+    </div>
+  </section>
+
+  <section class="block" id="triage">
+    <h2>If you are running out of time</h2>
+    <p class="goal">In order, here is what gives first. Everything above "never cut" is explicitly the part of the scope you added today on top of the original core loop, which is exactly the part that should flex if the clock runs out.</p>
+    <ol class="triage">
+      <li><strong>Dashboard's second chart</strong> — ship the bar chart, leave verification-status as a plain count if the afternoon is short.</li>
+      <li><strong>User management screen</strong> — if truly squeezed, manage users through Django admin directly for the demo and finish the dedicated screen the day after.</li>
+      <li><strong>Backup automation beyond the script</strong> — the manual <code>backup_now</code> command is enough for a working model; scheduling it is post-demo work regardless.</li>
+      <li><strong>TipTap extensions beyond basic formatting</strong> — sub/superscript, mentions, and font controls are the least visible thing in a walkthrough.</li>
+      <li><strong>Docx visual polish</strong> — plain section headers and paragraph text are fine as long as the images and the zip of other evidence are actually attached.</li>
+      <li class="last"><strong>Never cut:</strong> login and role isolation, target submission with acknowledgement, achievement submission with evidence and the three-layer duplicate guard, verification, a minimally-formatted annual report, and reviewer reachability. That is the working model; everything else is what makes it look finished.</li>
+    </ol>
+  </section>
+
+  <section class="block" id="thin">
+    <h2>What is thin vs. production, feature by feature</h2>
+    <p class="goal">So nobody is surprised on the 16th by what "working" turned out to mean.</p>
+    <div class="overflow-wrap">
+    <table class="thin">
+      <tr><th>Feature</th><th>Working model (this plan)</th><th>Production version (later)</th></tr>
+      <tr><td>Email</td><td>Console/file backend, visibly "sent" in logs</td><td>Real SMTP relay, one env var away</td></tr>
+      <tr><td>Ack / report formats</td><td>Plain placeholder layout</td><td>Matches the real PMD sample documents</td></tr>
+      <tr><td>Backups</td><td>A script you run on demand</td><td>Nightly Windows Task Scheduler job, 30-day retention, tested restore</td></tr>
+      <tr><td>Dashboard</td><td>Two charts, two aggregate endpoints</td><td>Full SRS set: trend line, compliance view</td></tr>
+      <tr><td>User management</td><td>Functional CRUD, plain styling</td><td>Polished screen matching the rest of the UI</td></tr>
+      <tr><td>Reachability</td><td>Internal network, manual firewall rule</td><td>Proper server deployment, service-managed</td></tr>
+      <tr><td>Testing</td><td>One manual smoke test of the golden path</td><td>Constraint tests, permission tests, automated smoke test</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section class="block" id="dod">
+    <h2>Definition of done for the working model</h2>
+    <p class="goal">By end of day 16 July, a reviewer on the internal network should be able to do all of this without your help.</p>
+    <ul class="checklist">
+      <li>Log in as an entity user and as an admin, each seeing only what their role permits</li>
+      <li>Set a monthly target and receive a PDF acknowledgement</li>
+      <li>Submit an achievement with evidence and receive a PDF acknowledgement</li>
+      <li>Attempt the same achievement twice and see it blocked, with the admin notified</li>
+      <li>Verify or reject an achievement as admin, and see a rejection reach the entity user with remarks</li>
+      <li>Select verified achievements and generate an annual report as a .docx with evidence attached</li>
+      <li>View a dashboard with at least one real chart built from real data</li>
+      <li>Create or deactivate an entity user as admin</li>
+      <li>See that a backup can be produced on demand</li>
+    </ul>
+  </section>
+
+  <section class="block" id="needed">
+    <h2>What has to come from you</h2>
+    <ul class="checklist">
+      <li>Confirmation that 16 July end of day is actually the target, or the correct date/time if not</li>
+      <li>Confirmation that reviewers are on the same internal network or VPN, since the deployment approach depends on it</li>
+      <li>The real PMD sample documents and the final nine entity names, whenever ready, still not blocking for this sprint</li>
+      <li>Production SMTP, server, and database credentials, whenever ready, still not blocking for this sprint</li>
+    </ul>
+  </section>
+
+  <footer>
+    TIMS Development Plan · revised for a 3-day working model · 14 Jul 2026
+  </footer>
+
+</div>

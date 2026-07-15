@@ -1,0 +1,457 @@
+<title>TIMS Setup & Architecture Guide</title>
+<style>
+  :root {
+    --ink: #1A2027;
+    --paper: #EEF0EA;
+    --paper-raised: #F7F8F4;
+    --muted: #5C665F;
+    --line: #D2D5CA;
+    --accent: #2C5F6F;
+    --accent-soft: #DCE7E7;
+    --warn: #8A5A22;
+    --warn-soft: #EFE0CC;
+    --code-bg: #1B2022;
+    --code-ink: #E7E9E1;
+    --serif: Cambria, Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  :root[data-theme="dark"] {
+    --ink: #E7E9E1;
+    --paper: #14181A;
+    --paper-raised: #1B2022;
+    --muted: #9AA39A;
+    --line: #2B322E;
+    --accent: #6FB3BE;
+    --accent-soft: #1E3236;
+    --warn: #D9A35C;
+    --warn-soft: #362B18;
+    --code-bg: #0E1112;
+    --code-ink: #DCE0D8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #E7E9E1;
+      --paper: #14181A;
+      --paper-raised: #1B2022;
+      --muted: #9AA39A;
+      --line: #2B322E;
+      --accent: #6FB3BE;
+      --accent-soft: #1E3236;
+      --warn: #D9A35C;
+      --warn-soft: #362B18;
+      --code-bg: #0E1112;
+      --code-ink: #DCE0D8;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .page { max-width: 860px; margin: 0 auto; padding: 0 24px 96px; }
+  ::selection { background: var(--accent-soft); }
+
+  .masthead { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 10px;
+  }
+  h1 {
+    font-family: var(--serif); font-size: 38px; line-height: 1.15;
+    margin: 0 0 8px; text-wrap: balance; font-weight: 600;
+  }
+  .subtitle { font-size: 17px; color: var(--muted); margin: 0 0 10px; max-width: 62ch; }
+  .link-back {
+    font-size: 13.5px; color: var(--muted); font-family: var(--mono);
+  }
+
+  .toc {
+    margin: 36px 0; padding: 20px 24px; background: var(--paper-raised);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  .toc-title {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
+  }
+  .toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+  .toc li { margin-bottom: 7px; break-inside: avoid; font-size: 14px; }
+  .toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  section.block { margin: 52px 0; }
+  h2 {
+    font-family: var(--serif); font-size: 24px; margin: 0 0 10px;
+    text-wrap: balance; scroll-margin-top: 20px;
+  }
+  .goal { font-size: 15.5px; color: var(--muted); margin: 0 0 20px; max-width: 66ch; }
+  h3 {
+    font-family: var(--sans); font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--muted); margin: 22px 0 10px; font-weight: 600;
+  }
+  h3:first-of-type { margin-top: 0; }
+
+  table.info {
+    width: 100%; border-collapse: collapse; font-size: 14.5px; margin-bottom: 10px;
+  }
+  table.info th {
+    text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--muted); font-weight: 400;
+    padding: 8px 14px 8px 0; border-bottom: 1px solid var(--ink);
+  }
+  table.info td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.info code { font-family: var(--mono); font-size: 13px; background: var(--paper-raised); padding: 1px 5px; border-radius: 3px; }
+  .overflow-wrap { overflow-x: auto; }
+
+  .code-label {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--muted); margin: 18px 0 6px;
+  }
+  pre.code {
+    background: var(--code-bg); color: var(--code-ink); font-family: var(--mono);
+    font-size: 13.5px; padding: 14px 16px; border-radius: 5px; overflow-x: auto;
+    margin: 0 0 8px; line-height: 1.55;
+  }
+  pre.code .c { color: #8A9490; }
+
+  .callout {
+    margin: 14px 0; padding: 12px 16px; border-radius: 2px; font-size: 14px; border-left: 3px solid;
+  }
+  .callout .tag {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    display: block; margin-bottom: 4px;
+  }
+  .callout.tip { background: var(--accent-soft); border-color: var(--accent); }
+  .callout.tip .tag { color: var(--accent); }
+  .callout.warn { background: var(--warn-soft); border-color: var(--warn); }
+  .callout.warn .tag { color: var(--warn); }
+
+  .tree {
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: 5px;
+    padding: 14px 18px; font-family: var(--mono); font-size: 13.5px; line-height: 1.7;
+    overflow-x: auto; white-space: pre;
+  }
+  .tree .comment { color: var(--muted); }
+
+  .diagram {
+    background: var(--paper-raised); border: 1px solid var(--line); border-radius: 6px;
+    padding: 24px 20px; margin: 18px 0;
+  }
+  .diagram-label {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 12px;
+  }
+  .diagram-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .diagram-box {
+    border: 1px solid var(--line); background: var(--paper); border-radius: 6px;
+    padding: 12px 16px; text-align: center; font-size: 13.5px; min-width: 130px;
+  }
+  .diagram-box strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .diagram-box span { color: var(--muted); font-size: 12px; }
+  .diagram-arrow {
+    display: flex; flex-direction: column; align-items: center; color: var(--muted);
+    font-family: var(--mono); font-size: 10.5px; min-width: 70px;
+  }
+  .diagram-arrow .glyph { font-size: 18px; color: var(--accent); line-height: 1; }
+  .diagram-gap { height: 20px; }
+
+  table.thin {
+    width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 8px;
+  }
+  table.thin th {
+    text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--muted); font-weight: 400;
+    padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ink);
+  }
+  table.thin td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.thin code { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+
+  dl.glossary { margin: 0; }
+  dl.glossary dt {
+    font-family: var(--mono); font-size: 14px; color: var(--accent); margin-top: 14px;
+  }
+  dl.glossary dd { margin: 4px 0 0; font-size: 14.5px; color: var(--ink); }
+
+  footer {
+    margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted); font-family: var(--mono);
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 28px; }
+    .toc ol { columns: 1; }
+    .diagram-row { flex-direction: column; }
+    .diagram-arrow { flex-direction: row; gap: 6px; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="masthead">
+    <p class="eyebrow">Companion to the TIMS Development Plan</p>
+    <h1>Setup & Architecture Guide</h1>
+    <p class="subtitle">What to install, where things go in VS Code, and how the pieces actually talk to each other, written for building this while you are still learning the stack.</p>
+    <p class="link-back">The Development Plan tells you what to build and when. This tells you how to sit down and build it.</p>
+  </div>
+
+  <div class="toc">
+    <p class="toc-title">Contents</p>
+    <ol>
+      <li><a href="#install">What to install first</a></li>
+      <li><a href="#extensions">VS Code extensions</a></li>
+      <li><a href="#folders">Where everything goes</a></li>
+      <li><a href="#firstrun">First-time setup, command by command</a></li>
+      <li><a href="#daily">Running it day to day</a></li>
+      <li><a href="#architecture">How the pieces talk to each other</a></li>
+      <li><a href="#request">The life of one request, start to finish</a></li>
+      <li><a href="#trouble">When something breaks</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ol>
+  </div>
+
+  <section class="block" id="install">
+    <h2>What to install first</h2>
+    <p class="goal">Five things, installed once, before opening VS Code at all. Install in this order, each one is quick.</p>
+    <div class="overflow-wrap">
+    <table class="info">
+      <tr><th>Tool</th><th>Version</th><th>Why</th></tr>
+      <tr><td>Git</td><td>latest</td><td>Version control. Everything in the plan starts with <code>git init</code>.</td></tr>
+      <tr><td>Python</td><td>3.12.3</td><td>Runs the Django backend. Matches the version pinned in the SRS.</td></tr>
+      <tr><td>Node.js</td><td>v24</td><td>Runs Vite and npm, needed to build and run the React frontend.</td></tr>
+      <tr><td>PostgreSQL</td><td>18.1</td><td>The database. The installer bundles pgAdmin 4, a visual tool for looking at your tables.</td></tr>
+      <tr><td>VS Code</td><td>latest</td><td>The editor you'll use for both the Python and TypeScript code.</td></tr>
+    </table>
+    </div>
+    <div class="callout tip">
+      <span class="tag">Check before you continue</span>
+      Open a terminal and run <code>git --version</code>, <code>python --version</code>, <code>node --version</code>, <code>psql --version</code>. If any command is "not recognized," that installer didn't finish or didn't add itself to your PATH, worth fixing now rather than mid-sprint.
+    </div>
+  </section>
+
+  <section class="block" id="extensions">
+    <h2>VS Code extensions</h2>
+    <p class="goal">Open the Extensions panel (the four-squares icon on the left, or Ctrl+Shift+X) and search each name below.</p>
+    <div class="overflow-wrap">
+    <table class="info">
+      <tr><th>Extension</th><th>Publisher</th><th>What it gives you</th></tr>
+      <tr><td>Python</td><td>Microsoft</td><td>Python language support, debugging, lets VS Code understand your Django code at all.</td></tr>
+      <tr><td>Pylance</td><td>Microsoft</td><td>Installs alongside Python automatically. Faster autocomplete and inline type errors.</td></tr>
+      <tr><td>ESLint</td><td>Microsoft</td><td>Flags JavaScript/TypeScript mistakes as you type, before you even run the app.</td></tr>
+      <tr><td>Prettier</td><td>Prettier</td><td>Auto-formats your code on save. One less thing to manually tidy.</td></tr>
+      <tr><td>Tailwind CSS IntelliSense</td><td>Tailwind Labs</td><td>Autocomplete for utility classes. Essential once you're inside shadcn/ui components.</td></tr>
+      <tr><td>ES7+ React/Redux snippets</td><td>dsznajder</td><td>Type <code>rafce</code> and tab, get a complete component skeleton.</td></tr>
+      <tr><td>Error Lens</td><td>usernamehw</td><td>Shows the error text right next to the broken line, not just a red squiggle you have to hover over.</td></tr>
+      <tr><td>Thunder Client</td><td>Ranga Vadlamudi</td><td>Test a Django REST endpoint directly inside VS Code before the frontend even exists.</td></tr>
+      <tr><td>PostgreSQL</td><td>Chris Kolkman or cweijan</td><td>Browse your database tables inside VS Code instead of switching to pgAdmin.</td></tr>
+      <tr><td>DotENV</td><td>mikestead</td><td>Readable syntax highlighting for your <code>.env</code> file.</td></tr>
+      <tr><td>GitLens</td><td>GitKraken</td><td>Optional. Shows who changed a line and when, more useful once history builds up.</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section class="block" id="folders">
+    <h2>Where everything goes</h2>
+    <p class="goal">One root folder, two subfolders, one Django app per bounded concern inside the backend. This matches the architecture in the Development Plan exactly, nothing here is a new decision.</p>
+    <div class="tree">Target Information Management System/          <span class="comment"># open THIS folder in VS Code</span>
+├── backend/
+│   ├── tims_backend/            <span class="comment"># settings.py, urls.py live here</span>
+│   ├── core/                    <span class="comment"># shared permissions, base serializers</span>
+│   ├── accounts/                <span class="comment"># User model, JWT views, lockout</span>
+│   ├── entities/
+│   ├── windows/
+│   ├── targets/
+│   ├── achievements/
+│   ├── evidence/
+│   ├── duplicates/
+│   ├── reports/
+│   ├── dashboards/
+│   ├── audit/
+│   ├── manage.py
+│   ├── requirements.txt
+│   ├── .env                     <span class="comment"># never committed, see .gitignore</span>
+│   └── venv/                    <span class="comment"># never committed</span>
+├── frontend/
+│   ├── src/
+│   │   ├── features/            <span class="comment"># auth, targets, achievements, ...</span>
+│   │   ├── components/ui/       <span class="comment"># shadcn/ui pieces</span>
+│   │   ├── lib/                 <span class="comment"># api client, auth helpers</span>
+│   │   └── main.tsx
+│   ├── package.json
+│   └── node_modules/            <span class="comment"># never committed</span>
+├── .gitignore
+└── .git/</div>
+    <div class="callout tip">
+      <span class="tag">Open the root, not a subfolder</span>
+      In VS Code: File → Open Folder → select "Target Information Management System" itself. That puts both <code>backend/</code> and <code>frontend/</code> in the same Explorer sidebar, and lets you split the terminal so both servers run side by side in one window.
+    </div>
+  </section>
+
+  <section class="block" id="firstrun">
+    <h2>First-time setup, command by command</h2>
+    <p class="goal">Run these once. Everything is PowerShell, since that's VS Code's default terminal on Windows.</p>
+
+    <h3>Backend</h3>
+    <p class="code-label">terminal, inside the project root</p>
+    <pre class="code">cd backend
+python -m venv venv
+venv\Scripts\Activate.ps1
+<span class="c"># if PowerShell blocks this with an execution-policy error, run once:</span>
+<span class="c"># Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</span>
+pip install -r requirements.txt
+pip install reportlab
+django-admin startproject tims_backend .
+python manage.py startapp core
+python manage.py startapp accounts
+python manage.py startapp entities
+python manage.py startapp windows
+python manage.py startapp targets
+python manage.py startapp achievements
+python manage.py startapp evidence
+python manage.py startapp duplicates
+python manage.py startapp reports
+python manage.py startapp dashboards
+python manage.py startapp audit
+<span class="c"># after wiring each app into INSTALLED_APPS and writing models:</span>
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser</pre>
+
+    <h3>Frontend</h3>
+    <p class="code-label">terminal, back in the project root</p>
+    <pre class="code">npm create vite@latest frontend -- --template react-ts
+cd frontend
+npm install
+npm install react-router-dom @tanstack/react-query axios
+npm install react-hook-form zod @hookform/resolvers
+npm install recharts echarts echarts-for-react
+npm install ag-grid-react ag-grid-community
+npm install @tiptap/react @tiptap/starter-kit
+npm install jspdf pptxgenjs
+npx shadcn@latest init
+npx shadcn@latest add button input form dialog table</pre>
+    <div class="callout tip">
+      <span class="tag">Select the right Python interpreter</span>
+      First time you open a <code>.py</code> file, VS Code will ask, or you can trigger it: Ctrl+Shift+P → "Python: Select Interpreter" → pick the one inside <code>backend\venv</code>. Skip this and VS Code will underline every Django import as an error even though the code runs fine.
+    </div>
+  </section>
+
+  <section class="block" id="daily">
+    <h2>Running it day to day</h2>
+    <p class="goal">Three processes run at once, in three terminals. Use the split-terminal icon (top right of the terminal panel) or Ctrl+Shift+5 to line them up side by side.</p>
+    <p class="code-label">terminal 1 — the API</p>
+    <pre class="code">cd backend
+venv\Scripts\Activate.ps1
+python manage.py runserver</pre>
+    <p class="code-label">terminal 2 — the background worker (PDFs, emails, reports)</p>
+    <pre class="code">cd backend
+venv\Scripts\Activate.ps1
+python manage.py qcluster</pre>
+    <p class="code-label">terminal 3 — the frontend</p>
+    <pre class="code">cd frontend
+npm run dev</pre>
+    <div class="callout warn">
+      <span class="tag">Easy to forget</span>
+      Terminal 2 is the one people forget. Without it, targets and achievements will save correctly, but no acknowledgement PDF ever gets generated and no email ever "sends," because that work only happens inside the Django Q worker process, not inside <code>runserver</code>.
+    </div>
+  </section>
+
+  <section class="block" id="architecture">
+    <h2>How the pieces talk to each other</h2>
+    <p class="goal">Two things happen for almost every action in this system: something immediate, and something that happens slightly later in the background. Seeing both paths is the key to understanding this project.</p>
+
+    <p class="diagram-label">the immediate path — what happens while you wait</p>
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="diagram-box"><strong>Browser</strong><span>React SPA</span></div>
+        <div class="diagram-arrow"><span class="glyph">→</span>Axios + JWT</div>
+        <div class="diagram-box"><strong>Django REST API</strong><span>views, permissions</span></div>
+        <div class="diagram-arrow"><span class="glyph">→</span>Django ORM</div>
+        <div class="diagram-box"><strong>PostgreSQL</strong><span>your data</span></div>
+      </div>
+    </div>
+
+    <p class="diagram-label">the background path — what happens after, without you waiting</p>
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="diagram-box"><strong>Django REST API</strong><span>queues a job</span></div>
+        <div class="diagram-arrow"><span class="glyph">→</span>via Postgres</div>
+        <div class="diagram-box"><strong>Django Q Worker</strong><span>separate process</span></div>
+        <div class="diagram-arrow"><span class="glyph">→</span>produces</div>
+        <div class="diagram-box"><strong>PDF / DOCX + Email</strong><span>reportlab, python-docx, SMTP</span></div>
+      </div>
+    </div>
+
+    <p style="font-size:14.5px;color:var(--muted);">The same API call that writes your target to Postgres is what queues the second diagram's job. The browser gets its response the instant the database write finishes; it never waits for the PDF or the email, that's the entire reason Django Q exists in this stack.</p>
+
+    <h3>Three ideas worth understanding, not just following</h3>
+    <table class="thin">
+      <tr><th>Idea</th><th>What it actually means here</th></tr>
+      <tr><td>JWT (JSON Web Token)</td><td>Login gives you a signed string. Axios attaches it to every later request's header. The server checks the signature instead of looking you up in a session table, that's what "stateless auth" means.</td></tr>
+      <tr><td>CORS</td><td>Your browser treats <code>localhost:5173</code> (frontend) and <code>localhost:8000</code> (backend) as two different websites, and blocks one from calling the other by default. <code>django-cors-headers</code> is the setting that tells the browser this particular cross-origin call is fine.</td></tr>
+      <tr><td>Migrations</td><td>You write a Python class (a model). <code>makemigrations</code> turns that class into a description of a table change. <code>migrate</code> actually applies it to Postgres. Skip either step and your code and your database disagree about what columns exist.</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="request">
+    <h2>The life of one request, start to finish</h2>
+    <p class="goal">Concretely, submitting a target, since it touches almost every part of the stack.</p>
+    <ol style="padding-left: 20px; font-size: 14.5px;">
+      <li style="margin-bottom:8px;">You fill in the Target Submission Form in the browser. React Hook Form validates the shape client-side with Zod before anything is sent.</li>
+      <li style="margin-bottom:8px;">Axios sends a POST request to <code>/api/targets/</code>, with your JWT access token in the Authorization header.</li>
+      <li style="margin-bottom:8px;">Django's URL routing sends that request to the <code>targets</code> app's view. A permission class checks your token and confirms you're an Entity User acting on your own entity.</li>
+      <li style="margin-bottom:8px;">The view checks <code>is_window_open()</code>. If the target window is closed, it stops here and returns an error, nothing is saved.</li>
+      <li style="margin-bottom:8px;">If the window is open, the serializer validates the data and the Django ORM writes a new row into the <code>target</code> table in PostgreSQL.</li>
+      <li style="margin-bottom:8px;">The view queues a background job (<code>send_target_ack_email</code>) and immediately returns a success response. The browser shows "submitted" right now, not after the email sends.</li>
+      <li style="margin-bottom:8px;">Separately, whenever the Django Q worker process is free, it picks up that queued job: builds a PDF with reportlab, saves it, and emails it. Right now that email goes to your console/file backend, not a real inbox, until real SMTP is configured.</li>
+      <li>The next time you load My Submissions, the frontend fetches the updated list via React Query and shows the new target with a link to the generated acknowledgement.</li>
+    </ol>
+  </section>
+
+  <section class="block" id="trouble">
+    <h2>When something breaks</h2>
+    <div class="overflow-wrap">
+    <table class="info">
+      <tr><th>What you see</th><th>What actually happened</th></tr>
+      <tr><td><code>ModuleNotFoundError: No module named 'django'</code></td><td>The virtual environment isn't active in that terminal, or VS Code's selected interpreter isn't the one in <code>backend\venv</code>.</td></tr>
+      <tr><td>"running scripts is disabled on this system" in PowerShell</td><td>Run <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code> in that terminal, then try activating the venv again.</td></tr>
+      <tr><td>Browser console: "blocked by CORS policy"</td><td><code>django-cors-headers</code> isn't installed, isn't in <code>INSTALLED_APPS</code>/middleware, or the frontend's address isn't in <code>CORS_ALLOWED_ORIGINS</code>.</td></tr>
+      <tr><td>Postgres error: "relation ... does not exist"</td><td>You wrote or changed a model but never ran <code>python manage.py makemigrations</code> and <code>migrate</code>.</td></tr>
+      <tr><td>"Port 8000 is already in use"</td><td>A previous <code>runserver</code> is still running in another terminal or window. Close it, or stop the process, before starting a new one.</td></tr>
+      <tr><td>Acknowledgement PDF never appears</td><td>Terminal 2, the Django Q worker, isn't running. That's the process that actually does the generation and the "email."</td></tr>
+      <tr><td>Achievement submits twice on a fast double-click</td><td>Exactly the bug the three-layer duplicate guard exists to prevent, worth testing deliberately once it's built.</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section class="block" id="glossary">
+    <h2>Glossary</h2>
+    <dl class="glossary">
+      <dt>Virtual environment (venv)</dt>
+      <dd>An isolated copy of Python and its installed packages, scoped to this one project, so this project's dependencies never clash with anything else on your machine.</dd>
+      <dt>Migration</dt>
+      <dd>Django's record of how your models have changed over time, and the mechanism that applies those changes to the actual PostgreSQL tables.</dd>
+      <dt>ORM (Object-Relational Mapper)</dt>
+      <dd>Lets you write Python (<code>Target.objects.create(...)</code>) instead of raw SQL to read and write the database.</dd>
+      <dt>JWT (JSON Web Token)</dt>
+      <dd>A signed piece of text proving who you are, issued at login, sent with every subsequent request instead of a server-side session.</dd>
+      <dt>CORS (Cross-Origin Resource Sharing)</dt>
+      <dd>A browser security rule blocking one website from calling an API on a different address unless that API explicitly allows it.</dd>
+      <dt>Async task / worker</dt>
+      <dd>Work that happens outside the request-response cycle, in Django Q's separate running process, so slow things like sending email never make the browser wait.</dd>
+      <dt>Broker</dt>
+      <dd>Where a queued task's instructions sit until a worker is free to pick them up. In this stack, that's a table inside the same PostgreSQL database, no separate service needed.</dd>
+      <dt>Serializer</dt>
+      <dd>The DRF layer that converts between JSON (what the browser sends) and Python model instances (what Django works with), and validates the data along the way.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    TIMS Setup & Architecture Guide · companion to the Development Plan · 14 Jul 2026
+  </footer>
+
+</div>
